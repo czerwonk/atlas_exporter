@@ -11,6 +11,9 @@ import (
 	yaml "gopkg.in/yaml.v2"
 )
 
+// maxSlugLength caps slug size since the value is repeated on every series
+const maxSlugLength = 128
+
 // Config represents the configuration for the exporter
 type Config struct {
 	// Measurements is the ids of measurements used as source for metrics generation
@@ -34,7 +37,9 @@ type RttHistogramBucket struct {
 
 // Measurement represents config options for one measurement
 type Measurement struct {
-	ID      string        `yaml:"id"`
+	ID string `yaml:"id"`
+	// Slug is an optional, stable, operator-chosen label value exported as `slug`
+	Slug    string        `yaml:"slug,omitempty"`
 	Timeout time.Duration `yaml:"timeout,omitempty"`
 }
 
@@ -46,6 +51,36 @@ func (c *Config) MeasurementIDs() []string {
 	}
 
 	return ids
+}
+
+// SlugFor returns the configured slug for a measurement ID (empty if none)
+func (c *Config) SlugFor(id string) string {
+	if c == nil {
+		return ""
+	}
+
+	for _, m := range c.Measurements {
+		if m.ID == id {
+			return m.Slug
+		}
+	}
+
+	return ""
+}
+
+func (c *Config) validate() error {
+	for _, m := range c.Measurements {
+		if m.Slug == "" {
+			continue
+		}
+
+		if len(m.Slug) > maxSlugLength {
+			return fmt.Errorf("slug for measurement %s is %d characters, maximum is %d", m.ID, len(m.Slug), maxSlugLength)
+		}
+
+	}
+
+	return nil
 }
 
 // Load loads a config from a reader
@@ -67,5 +102,9 @@ func Load(r io.Reader) (*Config, error) {
 		return nil, fmt.Errorf("could not parse config: %v", err)
 	}
 
-	return c, err
+	if err := c.validate(); err != nil {
+		return nil, fmt.Errorf("invalid config: %v", err)
+	}
+
+	return c, nil
 }

@@ -20,5 +20,5 @@ func NewMeasurement(id string, cfg *config.Config) *exporter.Measurement {
 		opts = append(opts, exporter.WithValidator(&exporter.DefaultResultValidator{}))
 	}
 
-	return exporter.NewMeasurement(&ntpExporter{id}, opts...)
+	return exporter.NewMeasurement(&ntpExporter{id, cfg.SlugFor(id)}, opts...)
 }

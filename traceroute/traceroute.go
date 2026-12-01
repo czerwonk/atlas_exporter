@@ -16,14 +16,14 @@ const (
 // NewMeasurement returns a new instance of `exorter.Measurement` for a traceroute measurement
 func NewMeasurement(id, ipVersion string, cfg *config.Config) *exporter.Measurement {
 	opts := []exporter.MeasurementOpt{
-		exporter.WithHistograms(newRttHistogram(id, ipVersion, cfg.HistogramBuckets.Traceroute.Rtt)),
+		exporter.WithHistograms(newRttHistogram(id, cfg.SlugFor(id), ipVersion, cfg.HistogramBuckets.Traceroute.Rtt)),
 	}
 
 	if cfg.FilterInvalidResults {
 		opts = append(opts, exporter.WithValidator(&tracerouteResultValidator{}))
 	}
 
-	return exporter.NewMeasurement(&tracerouteExporter{id}, opts...)
+	return exporter.NewMeasurement(&tracerouteExporter{id, cfg.SlugFor(id)}, opts...)
 }
 
 func processLastHop(r *measurement.Result) (success float64, rtt float64) {
