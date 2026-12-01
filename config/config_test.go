@@ -100,9 +100,82 @@ filter_invalid_results: false`,
 			},
 		},
 		{
-			name:      "invalid config",
-			value:     `measurements: { 123, 456 }`,
+			name: "valid config with slug",
+			value: `
+measurements:
+  - id: 123
+    slug: dns-eu
+  - id: 456`,
+			expected: Config{
+				Measurements: []Measurement{
+					{ID: "123", Slug: "dns-eu"},
+					{ID: "456"},
+				},
+				FilterInvalidResults: true,
+			},
+		},
+		{
+			name: "shared slug across measurements",
+			value: `
+measurements:
+  - id: 123
+    slug: a
+  - id: 456
+    slug: a`,
+			expected: Config{
+				Measurements: []Measurement{
+					{ID: "123", Slug: "a"},
+					{ID: "456", Slug: "a"},
+				},
+				FilterInvalidResults: true,
+			},
+		},
+		{
+			name: "valid slug with colons",
+			value: `
+measurements:
+  - id: 123
+    slug: "acme-prod:project-tls-trace:cohort-CN"`,
+			expected: Config{
+				Measurements: []Measurement{
+					{ID: "123", Slug: "acme-prod:project-tls-trace:cohort-CN"},
+				},
+				FilterInvalidResults: true,
+			},
+		},
+		{
+			name: "slug at max length",
+			value: `
+measurements:
+  - id: 123
+    slug: "` + strings.Repeat("a", maxSlugLength) + `"`,
+			expected: Config{
+				Measurements: []Measurement{
+					{ID: "123", Slug: strings.Repeat("a", maxSlugLength)},
+				},
+				FilterInvalidResults: true,
+			},
+		},
+		{
+			name: "slug over max length",
+			value: `
+measurements:
+  - id: 123
+    slug: "` + strings.Repeat("a", maxSlugLength+1) + `"`,
 			wantsFail: true,
+		},
+		{
+			name: "slug with spaces is accepted",
+			value: `
+measurements:
+  - id: 123
+    slug: "any thing goes"`,
+			expected: Config{
+				Measurements: []Measurement{
+					{ID: "123", Slug: "any thing goes"},
+				},
+				FilterInvalidResults: true,
+			},
 		},
 	}
 
@@ -121,4 +194,13 @@ filter_invalid_results: false`,
 			assert.Equal(te, test.expected, *c)
 		})
 	}
+}
+
+func TestSlugFor(t *testing.T) {
+	c := &Config{Measurements: []Measurement{{ID: "1", Slug: "a"}, {ID: "2"}}}
+	assert.Equal(t, "a", c.SlugFor("1"))
+	assert.Equal(t, "", c.SlugFor("2"))
+	assert.Equal(t, "", c.SlugFor("3"))
+	var nilCfg *Config
+	assert.Equal(t, "", nilCfg.SlugFor("1"))
 }

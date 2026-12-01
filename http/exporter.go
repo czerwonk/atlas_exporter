@@ -23,7 +23,7 @@ var (
 )
 
 func init() {
-	labels = []string{"measurement", "probe", "dst_addr", "asn", "ip_version", "uri", "method", "country_code", "lat", "long"}
+	labels = []string{"measurement", "slug", "probe", "dst_addr", "asn", "ip_version", "uri", "method", "country_code", "lat", "long"}
 
 	successDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "success"), "Destination was reachable", labels, nil)
 	resultDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "result"), "Code returned from http server", labels, nil)
@@ -35,7 +35,8 @@ func init() {
 }
 
 type httpExporter struct {
-	id string
+	id   string
+	slug string
 }
 
 // Export exports metrics for Prometheus
@@ -43,6 +44,7 @@ func (m *httpExporter) Export(res *measurement.Result, probe *probe.Probe, ch ch
 	for _, h := range res.HttpResults() {
 		labelValues := []string{
 			m.id,
+			m.slug,
 			strconv.Itoa(probe.ID),
 			h.DstAddr(),
 			strconv.Itoa(probe.ASNForIPVersion(h.Af())),

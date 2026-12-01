@@ -84,6 +84,24 @@ histogram_buckets:
 filter_invalid_results: true
 ```
 
+#### Stable slugs
+
+Measurement IDs can change over time. To write PromQL that survives that, give a measurement an optional `slug`. It is exported as an additional `slug` label next to `measurement`.
+
+```YAML
+measurements:
+  - id: 8772164
+    slug: dns-eu
+```
+
+```
+atlas_ping_avg_latency{slug="dns-eu"}
+```
+
+Slugs need not be unique, so several measurements can share one (for example while a measurement is being replaced), and the `measurement` label still tells their series apart. A slug is at most 128 characters long. Beyond that, slug contents and uniqueness are not checked, so operators are expected to use their own good judgement (for example, picking values that are easy to type in PromQL and that identify what you mean them to). Measurements without a slug export `slug=""`, which Prometheus treats the same as the label being absent, so their series and existing queries are unchanged. Setting a slug on a measurement adds a label to its series, which Prometheus stores as new series. Expect a break in history at that point (for example in `rate()` windows), and review queries that use `without(...)` or match on the full label set. Selectors such as `{measurement="8772164"}` keep matching. Ad hoc requests (`?measurement_id=`) use the slug configured for that ID, if any.
+
+Since the pairing of slug and measurement ID lives in the config file, infrastructure as code (IaC) is a good fit for generating it. When a measurement is recreated with a new ID, update the ID in the IaC definition and the slug, and with it your PromQL, stays the same.
+
 ### Call metrics URI
 
 when using config file mode:
