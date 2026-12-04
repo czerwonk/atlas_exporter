@@ -20,7 +20,7 @@ var (
 )
 
 func init() {
-	labels = []string{"measurement", "probe", "dst_addr", "dst_name", "asn", "ip_version", "country_code", "lat", "long"}
+	labels = []string{"measurement", "slug", "probe", "dst_addr", "dst_name", "asn", "ip_version", "country_code", "lat", "long"}
 
 	pollDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "poll"), "Poll", labels, nil)
 	precisionDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "precision"), "Precision", labels, nil)
@@ -30,13 +30,15 @@ func init() {
 }
 
 type ntpExporter struct {
-	id string
+	id   string
+	slug string
 }
 
 // Export exports a prometheus metric
 func (m *ntpExporter) Export(res *measurement.Result, probe *probe.Probe, ch chan<- prometheus.Metric) {
 	labelValues := []string{
 		m.id,
+		m.slug,
 		strconv.Itoa(probe.ID),
 		res.DstAddr(),
 		res.DstName(),
