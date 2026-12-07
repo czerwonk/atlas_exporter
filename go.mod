@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/DNS-OARC/ripeatlas v0.1.1
-	github.com/miekg/dns v1.1.73
+	github.com/miekg/dns v1.1.74
 	github.com/prometheus/client_golang v1.25.0
 	github.com/sirupsen/logrus v1.10.2
 	github.com/stretchr/testify v1.12.1
