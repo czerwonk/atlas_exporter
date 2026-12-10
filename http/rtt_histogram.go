@@ -12,7 +12,7 @@ type rttHistogram struct {
 	rtt prometheus.Histogram
 }
 
-func newRttHistogram(id, ipVersion string, buckets []float64) exporter.Histogram {
+func newRttHistogram(id, slug, ipVersion string, buckets []float64) exporter.Histogram {
 	if buckets == nil {
 		buckets = []float64{100, 200, 500, 1000}
 	}
@@ -26,6 +26,7 @@ func newRttHistogram(id, ipVersion string, buckets []float64) exporter.Histogram
 			Help:      "Histogram of round trip times over all HTTP requests",
 			ConstLabels: prometheus.Labels{
 				"measurement": id,
+				"slug":        slug,
 				"ip_version":  ipVersion,
 			},
 		}),
