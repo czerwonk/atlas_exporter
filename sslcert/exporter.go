@@ -25,7 +25,7 @@ var (
 )
 
 func init() {
-	labels = []string{"measurement", "probe", "dst_addr", "asn", "ip_version", "country_code", "lat", "long", "cert_fingerprint", "cert_issuer"}
+	labels = []string{"measurement", "slug", "probe", "dst_addr", "asn", "ip_version", "country_code", "lat", "long", "cert_fingerprint", "cert_issuer"}
 
 	successDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "success"), "Destination was reachable", labels, nil)
 	sslVerDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "version"), "SSL/TLS version used for the request", labels, nil)
@@ -35,7 +35,8 @@ func init() {
 }
 
 type sslCertExporter struct {
-	id string
+	id   string
+	slug string
 }
 
 func fingerprintFromResult(res *measurement.Result) string {
@@ -105,6 +106,7 @@ func (m *sslCertExporter) Export(res *measurement.Result, probe *probe.Probe, ch
 
 	labelValues := []string{
 		m.id,
+		m.slug,
 		strconv.Itoa(probe.ID),
 		res.DstAddr(),
 		strconv.Itoa(probe.ASNForIPVersion(res.Af())),

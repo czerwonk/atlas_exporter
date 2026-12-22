@@ -20,5 +20,5 @@ func NewMeasurement(id string, cfg *config.Config) *exporter.Measurement {
 		opts = append(opts, exporter.WithValidator(&exporter.DefaultResultValidator{}))
 	}
 
-	return exporter.NewMeasurement(&sslCertExporter{id}, opts...)
+	return exporter.NewMeasurement(&sslCertExporter{id, cfg.SlugFor(id)}, opts...)
 }

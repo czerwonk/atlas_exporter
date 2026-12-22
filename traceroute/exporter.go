@@ -18,7 +18,7 @@ var (
 )
 
 func init() {
-	labels = []string{"measurement", "probe", "dst_addr", "dst_name", "asn", "ip_version", "protocol", "country_code", "lat", "long"}
+	labels = []string{"measurement", "slug", "probe", "dst_addr", "dst_name", "asn", "ip_version", "protocol", "country_code", "lat", "long"}
 
 	successDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "success"), "Destination was reachable", labels, nil)
 	hopDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "hops"), "Number of hops", labels, nil)
@@ -26,13 +26,15 @@ func init() {
 }
 
 type tracerouteExporter struct {
-	id string
+	id   string
+	slug string
 }
 
 // Export exports a prometheus metric
 func (m *tracerouteExporter) Export(res *measurement.Result, probe *probe.Probe, ch chan<- prometheus.Metric) {
 	labelValues := []string{
 		m.id,
+		m.slug,
 		strconv.Itoa(probe.ID),
 		res.DstAddr(),
 		res.DstName(),

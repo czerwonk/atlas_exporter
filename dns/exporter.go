@@ -19,7 +19,7 @@ var (
 )
 
 func init() {
-	labels = []string{"measurement", "probe", "dst_addr", "asn", "ip_version", "country_code", "lat", "long"}
+	labels = []string{"measurement", "slug", "probe", "dst_addr", "asn", "ip_version", "country_code", "lat", "long"}
 
 	successDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "success"), "Destination was reachable", labels, nil)
 	rttDesc = prometheus.NewDesc(prometheus.BuildFQName(ns, sub, "rtt"), "Roundtrip time in ms", labels, nil)
@@ -28,6 +28,7 @@ func init() {
 		"DNS answer IP for query",
 		[]string{
 			"measurement",
+			"slug",
 			"probe",
 			"resolver",
 			"asn",
@@ -44,7 +45,8 @@ func init() {
 }
 
 type dnsExporter struct {
-	id string
+	id   string
+	slug string
 }
 
 // Export exports a prometheus metric
@@ -57,6 +59,7 @@ func (m *dnsExporter) Export(res *measurement.Result, p *probe.Probe, ch chan<- 
 
 			labelValues := []string{
 				m.id,
+				m.slug,
 				strconv.Itoa(p.ID),
 				s.DstAddr(),
 				strconv.Itoa(p.ASNForIPVersion(s.Af())),
@@ -84,6 +87,7 @@ func (m *dnsExporter) Export(res *measurement.Result, p *probe.Probe, ch chan<- 
 							1,
 							[]string{
 								m.id,
+								m.slug,
 								strconv.Itoa(p.ID),
 								s.DstAddr(),
 								strconv.Itoa(p.ASNForIPVersion(s.Af())),
@@ -103,6 +107,7 @@ func (m *dnsExporter) Export(res *measurement.Result, p *probe.Probe, ch chan<- 
 							1,
 							[]string{
 								m.id,
+								m.slug,
 								strconv.Itoa(p.ID),
 								s.DstAddr(),
 								strconv.Itoa(p.ASNForIPVersion(s.Af())),
@@ -131,6 +136,7 @@ func (m *dnsExporter) Export(res *measurement.Result, p *probe.Probe, ch chan<- 
 
 	labelValues := []string{
 		m.id,
+		m.slug,
 		strconv.Itoa(p.ID),
 		res.DstAddr(),
 		strconv.Itoa(p.ASNForIPVersion(res.Af())),
@@ -155,6 +161,7 @@ func (m *dnsExporter) Export(res *measurement.Result, p *probe.Probe, ch chan<- 
 						1,
 						[]string{
 							m.id,
+							m.slug,
 							strconv.Itoa(p.ID),
 							res.DstAddr(),
 							strconv.Itoa(p.ASNForIPVersion(res.Af())),
@@ -174,6 +181,7 @@ func (m *dnsExporter) Export(res *measurement.Result, p *probe.Probe, ch chan<- 
 						1,
 						[]string{
 							m.id,
+							m.slug,
 							strconv.Itoa(p.ID),
 							res.DstAddr(),
 							strconv.Itoa(p.ASNForIPVersion(res.Af())),
